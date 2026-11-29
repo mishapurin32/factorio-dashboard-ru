@@ -1,3 +1,21 @@
+## Быстрая установка и обновление на Linux (RU)
+
+Установка или обновление в одну команду (требуются **Git**, **Python 3**, **Node.js / npm** и **.NET SDK**):
+
+```bash
+curl -sSL https://raw.githubusercontent.com/mishapurin32/factorio-dashboard-ru/main/install.sh | sudo bash
+```
+
+Скрипт соберёт русифицированный фронтенд и бэкенд в `/opt/fdash`, упакует мод `fdash-exporter_<версия>.zip` (будет доступен для скачивания по адресу `http://<IP>:5000/fdash-exporter_<версия>.zip` и автоматически скопируется в `/opt/factorio/mods`, если каталог существует) и настроит службу `systemd` (`fdash.service`).
+
+Если сервер Factorio установлен не в `/opt/factorio`, поправьте пути в `/etc/systemd/system/fdash.service` и выполните:
+
+```bash
+sudo systemctl daemon-reload && sudo systemctl restart fdash
+```
+
+---
+
 # Factorio Dashboard
 
 Second-screen dashboard for Factorio (2.0 / Space Age): a **Factorio mod** as the data source,
