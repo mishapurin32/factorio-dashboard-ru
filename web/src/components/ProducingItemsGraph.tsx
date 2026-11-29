@@ -1,3 +1,4 @@
+import { itemLabel, statusLabel, planetLabel } from "../lib/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D from "react-force-graph-2d";
 import { ItemIcon } from "./ItemIcon";
@@ -100,33 +101,33 @@ function ItemDetail({ itemName, meta, production, assemblers, missingMap, isRoot
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 min-w-0">
           <ItemIcon name={itemName} size={22} />
-          <span className="font-semibold truncate">{itemName}</span>
+          <span className="font-semibold truncate">{itemLabel(itemName)}</span>
           {itemData?.type === "fluid" && (
             <span className="text-[10px] px-1 rounded shrink-0"
-              style={{ color: FLUID_COLOR, border: `1px solid ${FLUID_COLOR}` }}>Fluid</span>
+              style={{ color: FLUID_COLOR, border: `1px solid ${FLUID_COLOR}` }}>Жидкость</span>
           )}
           {isRoot && (
             <span className="text-[10px] px-1 rounded shrink-0"
-              title="Wurzel-Ursache: dieses Item fehlt anderen, ihm selbst fehlt nichts"
-              style={{ color: ROOT_COLOR, border: `1px solid ${ROOT_COLOR}` }}>Ursache</span>
+              title="Первопричина: этого предмета не хватает другим, но ему самому всего хватает"
+              style={{ color: ROOT_COLOR, border: `1px solid ${ROOT_COLOR}` }}>Причина</span>
           )}
         </div>
         <button onClick={onClose} className="text-gray-500 hover:text-gray-300 text-lg leading-none">&times;</button>
       </div>
 
       <div>
-        <div className="text-xs text-gray-500 mb-1">Produktion</div>
+        <div className="text-xs text-gray-500 mb-1">Производство</div>
         <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-          <span className="text-gray-400">Prod/min</span>
+          <span className="text-gray-400">Произв./мин</span>
           <span className="text-right text-ok tabular-nums">{fmtPerMin(produced)}</span>
-          <span className="text-gray-400">Verbr/min</span>
+          <span className="text-gray-400">Потребл./мин</span>
           <span className="text-right tabular-nums">{consumed > 0 ? fmtPerMin(consumed) : <span className="text-gray-500">—</span>}</span>
-          <span className="text-gray-400">Ratio</span>
+          <span className="text-gray-400">Баланс</span>
           <span className="text-right tabular-nums" style={{ color: ratioColor }}>
             {ratio > 0 ? ratio.toFixed(2) : "—"} {ratio < 0.95 ? "↓" : ratio > 1.05 ? "↑" : "→"}
           </span>
           {avgSpeed > 0 && <>
-            <span className="text-gray-400">Speed</span>
+            <span className="text-gray-400">Скорость</span>
             <span className="text-right tabular-nums text-gray-300">{avgSpeed.toFixed(2)}x</span>
           </>}
         </div>
@@ -134,7 +135,7 @@ function ItemDetail({ itemName, meta, production, assemblers, missingMap, isRoot
 
       {total > 0 && (
         <div>
-          <div className="text-xs text-gray-500 mb-1">Maschinen: {total}</div>
+          <div className="text-xs text-gray-500 mb-1">Автоматы: {total}</div>
           <div className="flex flex-col gap-1 text-xs">
             {statusEntries.map(([name, cnt]) => {
               const color = statusColor(name);
@@ -145,7 +146,7 @@ function ItemDetail({ itemName, meta, production, assemblers, missingMap, isRoot
                     <div className="h-full rounded" style={{ width: `${pct}%`, backgroundColor: color }} />
                   </div>
                   <span className="w-6 text-right text-gray-300 tabular-nums">{cnt}</span>
-                  <span className="text-gray-400 truncate" style={{ color }} title={name}>{name}</span>
+                  <span className="text-gray-400 truncate" style={{ color }} title={name}>{statusLabel(name)}</span>
                 </div>
               );
             })}
@@ -157,14 +158,14 @@ function ItemDetail({ itemName, meta, production, assemblers, missingMap, isRoot
         <div>
           {/* Was den Maschinen dieses Items gerade fehlt, rekursiv bis zur Wurzel
               (rot). Quelle ist assemblers.by_item[*].missing des Snapshots. */}
-          <div className="text-xs text-gray-500 mb-1">Fehlt gerade:</div>
+          <div className="text-xs text-gray-500 mb-1">Сейчас не хватает:</div>
           <div className="text-xs"><ShortageTreeView nodes={shortageTree} /></div>
         </div>
       )}
 
       {madeBy.length > 0 && (
         <div>
-          <div className="text-xs text-gray-500 mb-1">Produziert von ({madeBy.length}):</div>
+          <div className="text-xs text-gray-500 mb-1">Производится в ({madeBy.length}):</div>
           <div className="flex flex-col gap-0.5 text-xs">
             {madeBy.map(r => {
               const cnt = machineCounts.get(r.name) ?? 0;
@@ -173,7 +174,7 @@ function ItemDetail({ itemName, meta, production, assemblers, missingMap, isRoot
               const exact = cnt > 0 && r.energy > 0 ? cnt * (amt / r.energy) * avgSpeed * 60 : 0;
               return (
                 <div key={r.name} className="flex justify-between">
-                  <span className="truncate text-gray-300">{r.name}</span>
+                  <span className="truncate text-gray-300">{itemLabel(r.name)}</span>
                   <span className="text-gray-500 ml-2 shrink-0 tabular-nums">
                     {cnt > 0 ? <>{cnt} · {fmtPerMin(exact)}/min</> : <>&mdash;</>}
                   </span>
@@ -186,16 +187,16 @@ function ItemDetail({ itemName, meta, production, assemblers, missingMap, isRoot
 
       {usedIn.length > 0 && (
         <div>
-          <div className="text-xs text-gray-500 mb-1">Verwendet in ({usedIn.length}):</div>
+          <div className="text-xs text-gray-500 mb-1">Используется в ({usedIn.length}):</div>
           <div className="flex flex-col gap-0.5 text-xs">
             {usedIn.slice(0, 15).map(r => (
               <div key={r.name} className="flex justify-between text-gray-400">
-                <span className="truncate">{r.name}</span>
+                <span className="truncate">{itemLabel(r.name)}</span>
                 <span className="text-gray-500 ml-2 shrink-0">{machineCounts.get(r.name) ?? 0}</span>
               </div>
             ))}
             {usedIn.length > 15 && (
-              <div className="text-gray-600">… +{usedIn.length - 15} weitere</div>
+              <div className="text-gray-600">… +{usedIn.length - 15} ещё</div>
             )}
           </div>
         </div>
@@ -345,7 +346,7 @@ export function ProducingItemsGraph({ planet, production, assemblers }:
   if(!production?.items) {
     return (
       <div className="bg-panel border border-panelborder rounded-lg p-6 text-gray-500 text-sm">
-        Warte auf Produktionsdaten für <span className="capitalize">{planet}</span> …
+        Ожидание данных производства для <span>{planetLabel(planet)}</span> …
       </div>
     );
   }
@@ -355,7 +356,7 @@ export function ProducingItemsGraph({ planet, production, assemblers }:
   if(data.nodes.length === 0) {
     return (
       <div className="bg-panel border border-panelborder rounded-lg p-6 text-gray-500 text-sm">
-        Keine aktuell produzierten Items auf <span className="capitalize">{planet}</span>.
+        Keine aktuell produzierten Items auf <span>{planetLabel(planet)}</span>.
       </div>
     );
   }
@@ -369,29 +370,29 @@ export function ProducingItemsGraph({ planet, production, assemblers }:
           <label className="flex items-center gap-1.5 cursor-pointer select-none">
             <input type="checkbox" checked={showFluids}
               onChange={e => setShowFluids(e.target.checked)} />
-            <span style={{ color: FLUID_COLOR }}>Fluids</span>
+            <span style={{ color: FLUID_COLOR }}>Жидкости</span>
             {showFluids && <span className="text-gray-600">({fluidCount})</span>}
           </label>
           <label className="flex items-center gap-1.5 cursor-pointer select-none"
-            title="Nur Items, die Zutat eines aktiv eingestellten Rezepts sind — blendet Bau-/Mall-Items aus.">
+            title="Только предметы, используемые в активных рецептах — скрывает строительный молл.">
             <input type="checkbox" checked={onlyIntermediates}
               onChange={e => setOnlyIntermediates(e.target.checked)} />
-            <span>nur Zwischenprodukte</span>
+            <span>Только промежуточные</span>
           </label>
-          <span><span style={{ color: ORE_COLOR }}>●</span> Erz</span>
+          <span><span style={{ color: ORE_COLOR }}>●</span> Руда</span>
           <span className="flex items-center gap-2"
-            title="Farben der Nachbarknoten, sobald ein Item angeklickt oder überfahren wird.">
-            <span style={{ color: REL_COLOR[REL_IN] }}>● Zutat</span>
-            <span style={{ color: REL_COLOR[REL_OUT] }}>● Produkt</span>
-            <span style={{ color: REL_COLOR[REL_BOTH] }}>● beides</span>
+            title="Цвета соседних узлов при наведении или клике на предмет.">
+            <span style={{ color: REL_COLOR[REL_IN] }}>● Сырьё</span>
+            <span style={{ color: REL_COLOR[REL_OUT] }}>● Продукт</span>
+            <span style={{ color: REL_COLOR[REL_BOTH] }}>● Сырьё и продукт</span>
           </span>
           <span style={{ color: ROOT_COLOR }}
-            title="Wurzel-Ursache: fehlt anderen Items, ihm selbst fehlt nichts">● Engpass</span>
+            title="Первопричина: не хватает другим, но самому предмету всего хватает">● Дефицит</span>
           <span className="text-gray-600">
-            {data.nodes.length} Knoten · {data.links.length} Kanten
+            {data.nodes.length} узлов · {data.links.length} связей
           </span>
           <div className="ml-auto flex items-center gap-2">
-            <SearchInput value={search} onChange={setSearch} placeholder="Item suchen…"
+            <SearchInput value={search} onChange={setSearch} placeholder="Поиск предмета…"
               className="w-44" onEnter={() => matchList[0] && setSelectedNode(matchList[0])} />
             {searching && (
               <span className="whitespace-nowrap" style={{ color: matchList.length ? MATCH_COLOR : "#6b7280" }}>
@@ -409,11 +410,10 @@ export function ProducingItemsGraph({ planet, production, assemblers }:
                   ${name === selectedNode
                     ? "border-[#f97316] text-gray-100"
                     : "border-panelborder text-gray-300 hover:bg-white/10"}`}>
-                <ItemIcon name={name} size={14} />{name}
-              </button>
+                <ItemIcon name={name} size={14} />{statusLabel(name)}</button>
             ))}
             {matchList.length > 12 && (
-              <span className="text-gray-600 self-center">… +{matchList.length - 12} weitere</span>
+              <span className="text-gray-600 self-center">… +{matchList.length - 12} ещё</span>
             )}
           </div>
         )}
@@ -471,7 +471,7 @@ export function ProducingItemsGraph({ planet, production, assemblers }:
               ctx.globalAlpha = dimmed ? 0.25 : 1;
               const r = node.isOre ? 7 : 5;
               // Beziehung zum fokussierten Knoten als gefuellter Halo hinter dem Icon.
-              // Bewusst kein weiterer Ring: Treffer- und Auswahl-Ring liegen aussen,
+              // Bewusst kein ещёr Ring: Treffer- und Auswahl-Ring liegen aussen,
               // ein dritter Ring waere davon kaum zu unterscheiden.
               const rel = neighbors.get(node.id);
               if(rel) {
@@ -507,7 +507,7 @@ export function ProducingItemsGraph({ planet, production, assemblers }:
                 ctx.lineWidth = 1.2;
                 ctx.stroke();
               }
-              // Engpass-Badge statt eines weiteren Rings: r+2 (Erz/Fluid), r+5
+              // Engpass-Badge statt eines ещёn Rings: r+2 (Erz/Fluid), r+5
               // (Treffer) und r+6.5 (Auswahl) sind schon belegt, ein vierter Ring
               // waere nicht mehr unterscheidbar. Rot = Wurzel-Ursache, gelb = wartet
               // seinerseits auf etwas. Nie gedimmt — sonst uebersieht man genau das.
@@ -549,7 +549,7 @@ export function ProducingItemsGraph({ planet, production, assemblers }:
                 ctx.fillStyle = "#e5e7eb";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "top";
-                ctx.fillText(node.id, node.x, node.y + r + 1);
+                ctx.fillText(itemLabel(node.id), node.x, node.y + r + 1);
               }
               ctx.globalAlpha = 1;
             }}

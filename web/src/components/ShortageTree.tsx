@@ -1,3 +1,4 @@
+import { itemLabel } from "../lib/i18n";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { ItemIcon } from "./ItemIcon";
@@ -17,7 +18,7 @@ export function ShortageTreeView({ nodes }: { nodes: ShortageNode[] }) {
         <li key={n.item} className="py-0.5">
           <span className="whitespace-nowrap">
             <ItemIcon name={n.item} size={14} />
-            <span style={{ color: n.isRoot ? ROOT_COLOR : CHAIN_COLOR }}>{n.item}</span>
+            <span style={{ color: n.isRoot ? ROOT_COLOR : CHAIN_COLOR }}>{itemLabel(n.item)}</span>
             <span className="text-gray-400 ml-1 tabular-nums">{fmtAmount(n.amount)}</span>
           </span>
           <ShortageTreeView nodes={n.children} />
@@ -78,12 +79,12 @@ function ShortagePopover({ item, map, x, y }:
       style={{ left: flip ? undefined : x + 14, right: flip ? window.innerWidth - x + 14 : undefined, top: y + 14 }}>
       <div className="whitespace-nowrap mb-1">
         <ItemIcon name={item} size={16} fallback={item} />
-        <span style={{ color: map.has(item) ? CHAIN_COLOR : ROOT_COLOR }}>{item}</span>
-        <span className="text-gray-500 ml-1">fehlt</span>
+        <span style={{ color: map.has(item) ? CHAIN_COLOR : ROOT_COLOR }}>{itemLabel(item)}</span>
+        <span className="text-gray-500 ml-1">не хватает</span>
       </div>
       {nodes.length > 0
-        ? <><div className="text-gray-500 mb-0.5">…weil fehlt:</div><ShortageTreeView nodes={nodes} /></>
-        : <div style={{ color: ROOT_COLOR }}>Ursache — hier bricht die Kette ab</div>}
+        ? <><div className="text-gray-500 mb-0.5">…так как не хватает:</div><ShortageTreeView nodes={nodes} /></>
+        : <div style={{ color: ROOT_COLOR }}>Первопричина — здесь обрывается цепочка</div>}
     </div>,
     document.body
   );

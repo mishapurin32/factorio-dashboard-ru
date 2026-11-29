@@ -1,6 +1,6 @@
 // Geteiltes Suchfeld fuer Maschinen-Panel und Item-Graph, damit Optik und
 // Verhalten (Escape leert, x-Button) an beiden Stellen identisch sind.
-export function SearchInput({ value, onChange, placeholder = "suchen…", className, onEnter }:
+export function SearchInput({ value, onChange, placeholder = "поиск…", className, onEnter }:
   { value: string; onChange: (v: string) => void; placeholder?: string;
     className?: string; onEnter?: () => void }) {
   return (
@@ -20,7 +20,7 @@ export function SearchInput({ value, onChange, placeholder = "suchen…", classN
       {value && (
         <button onClick={() => onChange("")}
           className="absolute right-1 text-gray-500 hover:text-gray-300 leading-none"
-          title="Suche leeren">&times;</button>
+          title="Очистить поиск">&times;</button>
       )}
     </div>
   );

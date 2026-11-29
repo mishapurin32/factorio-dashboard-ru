@@ -1,11 +1,13 @@
+import { itemMatches } from "../lib/format";
+import { itemLabel } from "../lib/i18n";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import type { SupplyChain, SupplyNode, TrainAvailability, RecipeOption } from "../lib/types";
 import { ItemIcon } from "./ItemIcon";
 
 const SOURCE_OPTIONS: { value: SupplyNode['source']; label: string; cls: string }[] = [
-  { value: "local", label: "Bauen", cls: "bg-blue-800 text-blue-200 border-blue-600" },
-  { value: "train", label: "Train", cls: "bg-amber-800 text-amber-200 border-amber-600" },
-  { value: "ignore", label: "Ignor.", cls: "bg-gray-700 text-gray-300 border-gray-600" },
+  { value: "local", label: "Крафт", cls: "bg-blue-800 text-blue-200 border-blue-600" },
+  { value: "train", label: "Поезд", cls: "bg-amber-800 text-amber-200 border-amber-600" },
+  { value: "ignore", label: "Игнор", cls: "bg-gray-700 text-gray-300 border-gray-600" },
 ];
 
 function parseStations(payload: any): TrainAvailability {
@@ -113,15 +115,15 @@ export function SupplyChainPlanner({ planet, stationsSnap }: { planet: string; s
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <h2 className="text-lg font-bold">Supply Chain Planner</h2>
+        <h2 className="text-lg font-bold">Планировщик цепочек</h2>
         <button onClick={createChain}
           className="px-3 py-1 rounded text-sm bg-panelborder hover:bg-gray-600">
-          + Neue Chain
+          + Новая цепочка
         </button>
       </div>
       {chains.length === 0 ? (
         <div className="text-gray-500 text-sm p-4 bg-panel border border-panelborder rounded-lg text-center">
-          Noch keine Chains. Klick auf "+ Neue Chain" um loszulegen.
+          Цепочек пока нет. Нажмите «+ Новая цепочка», чтобы начать.
         </div>
       ) : (
         chains.map(chain => (
@@ -131,7 +133,7 @@ export function SupplyChainPlanner({ planet, stationsSnap }: { planet: string; s
             onToggle={v => saveExpanded(chain.id, v)}
             onDelete={() => deleteChain(chain.id)}
             onUpdate={d => updateChainConfig(chain.id, d)}
-            onSaveNodes={ns => saveNodes(chain.id, ns)}
+            onСохранитьNodes={ns => saveNodes(chain.id, ns)}
             trainAvail={trainAvail}
             itemNames={itemNames}
             graphMeta={graphMeta}
@@ -143,13 +145,14 @@ export function SupplyChainPlanner({ planet, stationsSnap }: { planet: string; s
   );
 }
 
-function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes, trainAvail, itemNames, graphMeta, planet }:
+function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onСохранитьNodes, trainAvail, itemNames, graphMeta, planet }:
   { chain: SupplyChain; expanded: boolean; onToggle: (v: boolean) => void; onDelete: () => void;
-    onUpdate: (d: any) => void; onSaveNodes: (ns: SupplyNode[]) => void;
+    onUpdate: (d: any) => void; onСохранитьNodes: (ns: SupplyNode[]) => void;
     trainAvail: TrainAvailability; itemNames: string[]; graphMeta: any; planet: string }) {
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [localNodes, setLocalNodes] = useState<SupplyNode[]>(chain.nodes ?? []);
   const [targetRateStr, setTargetRateStr] = useState(chain.targetPerMin?.toString() ?? "");
-  const [itemSearch, setItemSearch] = useState(chain.targetItem);
+  const [itemSearch, setItemSearch] = useState(() => itemLabel(chain.targetItem));
   const [showItemSearch, setShowItemSearch] = useState(false);
   const [recipes, setRecipes] = useState<RecipeOption[]>([]);
   const [showRecipes, setShowRecipes] = useState(false);
@@ -172,8 +175,8 @@ function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes,
 
   const selectedRecipe = recipes.find(r => r.name === chain.recipeName) ?? null;
 
-  const handleSave = () => {
-    onSaveNodes(localNodes);
+  const handleСохранить = () => {
+    onСохранитьNodes(localNodes);
   };
 
   const handleTargetRate = () => {
@@ -213,7 +216,7 @@ function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes,
     });
   };
 
-  const filteredItems = itemNames.filter(n => n.toLowerCase().includes(itemSearch.toLowerCase()));
+  const filteredItems = itemNames.filter(n => itemMatches(n, itemSearch));
 
   return (
     <div className="bg-panel border border-panelborder rounded-lg">
@@ -221,22 +224,20 @@ function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes,
       <div className="flex items-center gap-2 p-3 cursor-pointer" onClick={() => onToggle(!expanded)}>
         <span className="text-xs">{expanded ? "▼" : "▶"}</span>
         <ItemIcon name={chain.targetItem} size={18} />
-        <span className="text-sm font-semibold">{chain.targetItem}</span>
+        <span className="text-sm font-semibold">{itemLabel(chain.targetItem)}</span>
         <span className="text-xs text-gray-500">{chain.recipeName}</span>
         {chain.targetPerMin != null && <span className="text-xs bg-blue-900/50 px-1.5 py-0.5 rounded">{chain.targetPerMin}/min</span>}
         <div className="flex-1" />
         <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
           <input
-            type="text" value={targetRateStr} placeholder="items/min"
+            type="text" value={targetRateStr} placeholder="шт./мин"
             onChange={e => setTargetRateStr(e.target.value)}
             onBlur={handleTargetRate}
             onKeyDown={e => { if (e.key === "Enter") handleTargetRate(); }}
             className="w-20 text-xs bg-black/30 border border-panelborder rounded px-1.5 py-0.5 outline-none focus:border-gray-500"
           />
-          <button onClick={handleSave}
-            className="px-2 py-0.5 rounded text-xs bg-green-800 text-green-200 hover:bg-green-700">
-            Save
-          </button>
+          <button disabled={saveStatus === "saving"} onClick={async () => { setSaveStatus("saving"); try { await Promise.resolve(handleСохранить()); setSaveStatus("saved"); setTimeout(() => setSaveStatus("idle"), 2000); } catch (err) { console.error(err); setSaveStatus("error"); setTimeout(() => setSaveStatus("idle"), 3000); } }}
+            className="px-2 py-0.5 rounded text-xs bg-green-800 text-green-200 hover:bg-green-700">{saveStatus === "saving" ? "Сохранение..." : saveStatus === "saved" ? "Сохранено ✓" : saveStatus === "error" ? "Ошибка ✕" : "Сохранить"}</button>
           <button onClick={onDelete}
             className="px-2 py-0.5 rounded text-xs bg-red-800 text-red-200 hover:bg-red-700">
             X
@@ -248,10 +249,10 @@ function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes,
         <div className="px-3 pb-3 border-t border-panelborder">
           {/* Item selector */}
           <div className="flex items-center gap-2 mt-2 mb-1">
-            <span className="text-xs text-gray-400">Item:</span>
+            <span className="text-xs text-gray-400">Предмет:</span>
             <div className="relative">
               <input
-                type="text" value={itemSearch} placeholder="Item suchen..."
+                type="text" value={itemSearch} placeholder="Поиск предмета..."
                 onChange={e => { setItemSearch(e.target.value); setShowItemSearch(true); }}
                 onFocus={() => setShowItemSearch(true)}
                 onBlur={() => setTimeout(() => setShowItemSearch(false), 150)}
@@ -263,22 +264,20 @@ function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes,
                     <div key={n} className="px-2 py-0.5 text-xs hover:bg-gray-700 cursor-pointer"
                       onMouseDown={() => {
                         onUpdate({ targetItem: n });
-                        setItemSearch(n);
+                        setItemSearch(itemLabel(n));
                         setShowItemSearch(false);
-                      }}>
-                      {n}
-                    </div>
+                      }}>{itemLabel(n)}</div>
                   ))}
                 </div>
               )}
             </div>
 
             {/* Recipe selector */}
-            <span className="text-xs text-gray-400 ml-2">Rezept:</span>
+            <span className="text-xs text-gray-400 ml-2">Рецепт:</span>
             <div className="relative">
               <button onClick={() => setShowRecipes(!showRecipes)}
                 className="text-xs bg-black/30 border border-panelborder rounded px-2 py-0.5 hover:bg-gray-700 min-w-[100px] text-left">
-                {selectedRecipe ? selectedRecipe.name : chain.recipeName}
+                {itemLabel(selectedRecipe ? selectedRecipe.name : chain.recipeName)}
               </button>
               {showRecipes && (
                 <div className="absolute z-10 top-full left-0 mt-0.5 bg-gray-800 border border-panelborder rounded shadow-lg max-h-60 overflow-y-auto">
@@ -300,10 +299,10 @@ function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes,
                           setLocalNodes(newNodes);
                         }
                       }}>
-                      <span className="font-medium">{r.name}</span>
+                      <span className="font-medium">{itemLabel(r.name)}</span>
                       <span className="text-gray-500 ml-2">
                         {(r.energy ?? 0).toFixed(1)}s
-                        {r.machineCount > 0 ? ` · ${r.machineCount} Masch.` : ""}
+                        {r.machineCount > 0 ? ` · ${r.machineCount} авт.` : ""}
                       </span>
                     </div>
                   ))}
@@ -316,7 +315,7 @@ function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes,
           <div className="mt-2">
             {localNodes.length === 0 && (
               <div className="text-xs text-gray-600 italic p-2">
-                Keine Zutaten definiert. Wähle ein Rezept oder füge manuell Items hinzu.
+                Ингредиенты не заданы. Выберите рецепт или добавьте вручную.
               </div>
             )}
             {localNodes.map((node, i) => (
@@ -338,10 +337,6 @@ function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes,
           {/* Manual add button */}
           <div className="mt-2">
             <div className="relative inline-block">
-              <button onClick={() => { /* toggle manual add */ }}
-                className="text-xs text-gray-500 hover:text-gray-300 px-2 py-0.5 border border-dashed border-gray-600 rounded">
-                + Zutat hinzufügen
-              </button>
               <ManualAddDrop
                 onSelect={item => {
                   addIngredient({
@@ -366,29 +361,27 @@ function ChainCard({ chain, expanded, onToggle, onDelete, onUpdate, onSaveNodes,
 function ManualAddDrop({ onSelect, itemNames }: { onSelect: (item: string) => void; itemNames: string[] }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const filtered = itemNames.filter(n => n.toLowerCase().includes(q.toLowerCase())).slice(0, 20);
+  const filtered = itemNames.filter(n => itemMatches(n, q)).slice(0, 20);
 
   return (
     <>
       {open && (
         <div className="absolute z-10 top-full left-0 mt-0.5 bg-gray-800 border border-panelborder rounded shadow-lg p-1"
           onMouseLeave={() => setOpen(false)}>
-          <input type="text" value={q} placeholder="suchen..." autoFocus
+          <input type="text" value={q} placeholder="поиск..." autoFocus
             onChange={e => setQ(e.target.value)}
             className="w-full text-xs bg-black/30 border border-panelborder rounded px-1.5 py-0.5 mb-1 outline-none" />
           <div className="max-h-32 overflow-y-auto">
             {filtered.map(n => (
               <div key={n} className="px-1.5 py-0.5 text-xs hover:bg-gray-700 cursor-pointer rounded"
-                onMouseDown={() => { onSelect(n); setOpen(false); }}>
-                {n}
-              </div>
+                onMouseDown={() => { onSelect(n); setOpen(false); }}>{itemLabel(n)}</div>
             ))}
           </div>
         </div>
       )}
       <button onClick={() => setOpen(!open)}
         className="text-xs text-gray-500 hover:text-gray-300 px-2 py-0.5 border border-dashed border-gray-600 rounded">
-        + Zutat
+        + Ингредиент
       </button>
     </>
   );
@@ -481,23 +474,23 @@ function IngredientNode({ node, path, trainAvail, itemNames, graphMeta, planet, 
         {/* Status dot */}
         <span className="text-xs" title={
           node.source === "train"
-            ? (isTrainAvail ? "Im Train-Netzwerk verfügbar" : isTrainRequest ? "Nur als Request im Netzwerk" : "Nicht im Train-Netzwerk")
+            ? (isTrainAvail ? "Доступно в ж/д сети" : isTrainRequest ? "Только запрос в ж/д сети" : "Нет в ж/д сети")
             : node.source === "ignore"
               ? "Ignoriert"
-              : (isLocalSet ? "Lokales Rezept konfiguriert" : "Kein Rezept gewählt")
+              : (isLocalSet ? "Локальный рецепт настроен" : "Рецепт не выбран")
         }>{statusDot}</span>
 
         {/* Item name */}
         <ItemIcon name={node.itemName} size={16} />
-        <span className={`text-xs font-medium ${statusColor}`}>{node.itemName}</span>
+        <span className={`text-xs font-medium ${statusColor}`}>{itemLabel(node.itemName)}</span>
         {/* Train network indicator (always visible if in network, regardless of source) */}
         {node.source !== "train" && trainProvides && (
-          <span className="text-xs text-amber-500" title="Im Train-Netzwerk verfügbar">🚂</span>
+          <span className="text-xs text-amber-500" title="Доступно в ж/д сети">🚂</span>
         )}
         {node.source !== "train" && trainRequests && (
-          <span className="text-xs text-yellow-600/60" title="Nur als Request im Train-Netzwerk">🚂</span>
+          <span className="text-xs text-yellow-600/60" title="Только запрос в ж/д сети">🚂</span>
         )}
-        <span className="text-xs text-gray-600">{node.itemType === "fluid" ? "(Fluid)" : ""}</span>
+        <span className="text-xs text-gray-600">{node.itemType === "fluid" ? "(Жидкость)" : ""}</span>
         <span className="text-xs text-gray-600">x{node.amountPerCraft.toFixed(1)}</span>
 
         {/* Source toggle */}
@@ -518,7 +511,7 @@ function IngredientNode({ node, path, trainAvail, itemNames, graphMeta, planet, 
               className={`text-xs px-1.5 py-0 rounded border ${node.childRecipe
                 ? "bg-green-900/50 border-green-700 text-green-300"
                 : "bg-yellow-900/50 border-yellow-700 text-yellow-300"}`}>
-              {node.childRecipe ? `Rezept: ${node.childRecipe}` : "Rezept wählen..."}
+              {node.childRecipe ? `Рецепт: ${node.childRecipe}` : "Выбрать рецепт..."}
             </button>
             {showRecipePicker && (
               <div className="absolute z-20 top-full left-0 mt-0.5 bg-gray-800 border border-panelborder rounded shadow-lg max-h-48 overflow-y-auto min-w-[200px]"
@@ -526,11 +519,11 @@ function IngredientNode({ node, path, trainAvail, itemNames, graphMeta, planet, 
                 {recipes.map(r => (
                   <div key={r.name} className="px-2 py-1 text-xs hover:bg-gray-700 cursor-pointer"
                     onMouseDown={() => handleRecipeSelect(r)}>
-                    <span className="font-medium">{r.name}</span>
+                    <span className="font-medium">{itemLabel(r.name)}</span>
                     <span className="text-gray-500 ml-2">{(r.energy ?? 0).toFixed(1)}s</span>
                   </div>
                 ))}
-                {recipes.length === 0 && <div className="px-2 py-1 text-xs text-gray-500">Keine Rezepte gefunden</div>}
+                {recipes.length === 0 && <div className="px-2 py-1 text-xs text-gray-500">Рецепты не найдены</div>}
               </div>
             )}
           </div>

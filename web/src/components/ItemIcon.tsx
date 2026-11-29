@@ -1,3 +1,4 @@
+import { itemLabel } from "../lib/i18n";
 import { useEffect, useState } from "react";
 
 // Rendert das extrahierte Item-Icon (/api/icon/{name}); faellt bei 404 auf
@@ -14,10 +15,10 @@ export function ItemIcon({ name, size = 16, fallback = null, title }:
   { name: string; size?: number; fallback?: React.ReactNode; title?: string }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => { setFailed(false); }, [name]);
-  if(failed) return fallback == null ? null : <span title={title ?? name}>{fallback}</span>;
+  if(failed) return fallback == null ? null : <span title={title ?? itemLabel(name)}>{typeof fallback === "string" ? itemLabel(fallback) : fallback}</span>;
   return (
     <span
-      title={title ?? name}
+      title={title ?? itemLabel(name)}
       className="inline-block align-middle mr-1 overflow-hidden"
       style={{ width: size, height: size }}>
       <img

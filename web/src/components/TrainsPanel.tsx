@@ -38,21 +38,22 @@ export function TrainsPanel({ data, trains }: { data: any; trains: any }) {
   const shown = list.slice(0, 14);
 
   return (
-    <Panel title="Bahnhöfe" right={
+    <Panel title="Станции" right={
       <div className="flex items-center gap-2">
         <span className="text-xs text-gray-500">
-          {trains ? `${trains.total ?? 0} Züge, ${trains.problem ?? 0} mit Problem` : ""}
+          {trains ? `${trains.total ?? 0} поездов, ${trains.problem ?? 0} с проблемами` : ""}
         </span>
         <button onClick={() => setOnlyProblems(!onlyProblems)}
           className={`text-xs px-2 py-0.5 rounded ${onlyProblems ? "bg-panelborder" : "bg-black/30"}`}>
-          {onlyProblems ? `mit Warteschlange (${odd.length})` : `alle (${all.length})`}
+          {onlyProblems ? `с очередью (${odd.length})` : `все (${all.length})`}
         </button>
       </div>
     }>
-      {!data && <span className="text-gray-500 text-sm">noch keine Bahnhofsdaten</span>}
+      {!data && <span className="text-gray-500 text-sm">нет данных по станциям</span>}
 
       {shown.map(s => {
-        const atLimit = s.limit != null && s.limit > 0 && s.trains >= s.limit;
+        const hasLimit = s.limit != null && s.limit < 4294967295;
+    const atLimit = hasLimit && s.limit! > 0 && s.trains >= s.limit!;
         return (
           <div key={s.name} className="grid grid-cols-[1fr_auto_auto] gap-3 items-center text-sm">
             <span className="truncate"><RichText text={s.name} size={14} /></span>
@@ -61,24 +62,24 @@ export function TrainsPanel({ data, trains }: { data: any; trains: any }) {
             </span>
             <span className={`tabular-nums w-16 text-right ${
               s.trains === 0 ? "text-gray-500" : atLimit ? "text-warn" : "text-gray-300"}`}
-              title={s.trains === 0 ? "keine Züge zugewiesen"
-                : atLimit ? "am Zuglimit — hier staut es" : "Züge / Limit"}>
-              {s.trains}{s.limit != null ? `/${s.limit}` : ""}
+              title={s.trains === 0 ? "поезда не назначены"
+                : atLimit ? "достигнут лимит поездов — затор" : "Поезда / Лимит"}>
+              {s.trains}{hasLimit ? `/${s.limit}` : "/∞"}
             </span>
           </div>
         );
       })}
 
       {list.length > shown.length && (
-        <span className="text-xs text-gray-600">… +{list.length - shown.length} weitere</span>
+        <span className="text-xs text-gray-600">… +{list.length - shown.length} ещё</span>
       )}
       {data && list.length === 0 && (
-        <span className="text-ok text-sm">alle Bahnhöfe werden bedient</span>
+        <span className="text-ok text-sm">все станции обслуживаются штатно</span>
       )}
 
       {(trains?.problems ?? []).length > 0 && (
         <div className="text-xs text-gray-500 border-t border-panelborder/50 pt-1 mt-1">
-          längster Stillstand: {duration(trains.problems[0].stuck_seconds ?? 0)}
+          макс. простой: {duration(trains.problems[0].stuck_seconds ?? 0)}
           {trains.problems[0].state ? ` (${trains.problems[0].state})` : ""}
         </div>
       )}

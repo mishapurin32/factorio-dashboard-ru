@@ -98,17 +98,17 @@ public sealed class ProblemAnalyzer {
             // was man eigentlich reparieren muesste.
             double share = r.Machines / (double)Math.Max(1, totalStarving);
             double sev = clamp(0.3 + 0.5 * share, 0.3, 0.9);
-            string ownStatus = r.Produced ? topStatus(r.OwnStatus) : "wird hier nicht gefertigt";
+            string ownStatus = r.Produced ? topStatus(r.OwnStatus) : "здесь не производится";
             outp.Add(new Problem {
                 Domain = "shortage",
                 Severity = sev,
                 Surface = surface,
-                Title = $"{r.Item} fehlt",
-                Detail = $"{r.Machines} hungernde Maschinen in {r.BlockedItems.Count} Gruppen haengen daran "
-                    + $"(Fehlmenge {r.Amount:0.#}); Zustand der Wurzel: {ownStatus}",
+                Title = $"Не хватает: {r.Item}",
+                Detail = $"Зависит {r.Machines} простаивающих авт. в {r.BlockedItems.Count} группах "
+                    + $"(дефицит {r.Amount:0.#}); статус источника: {ownStatus}",
                 Suggestion = r.Produced
-                    ? $"Produktion von {r.Item} erhoehen oder Zufuhr pruefen"
-                    : $"{r.Item} wird auf {surface} nicht gefertigt — Import oder eigene Fertigung noetig",
+                    ? $"Увеличьте производство {r.Item} или проверьте подачу"
+                    : $"{r.Item} не производится на {surface} — нужен импорт или собственное производство",
                 Items = new List<string>(r.BlockedItems)
             });
         }
@@ -123,10 +123,10 @@ public sealed class ProblemAnalyzer {
             outp.Add(new Problem {
                 Domain = "machines",
                 Severity = clamp(seconds / (double)Math.Max(1, options.StallSecondsWarn) * 0.6, 0.2, 1),
-                Title = $"{item} steht still",
-                Detail = $"keine Produktion seit {seconds}s, Grund {Json.Str(s, "reason")}, "
-                    + $"{Json.Int(s, "machines_affected")} Maschinen betroffen",
-                Suggestion = "Zutatenzufuhr oder Strom an dieser Stufe pruefen",
+                Title = $"{item}: простой производства",
+                Detail = $"нет выпуска уже {seconds}с, причина: {Json.Str(s, "reason")}, "
+                    + $"затронуто автоматов: {Json.Int(s, "machines_affected")}",
+                Suggestion = "Проверьте подачу сырья или электропитание на этом участке",
                 Items = new List<string> { item }
             });
         }
@@ -148,10 +148,10 @@ public sealed class ProblemAnalyzer {
                     Domain = "power",
                     Severity = clamp(1 - satisfaction, 0.3, 1),
                     Surface = surface,
-                    Title = $"Netz {id}: Strom reicht nicht ({satisfaction * 100:0}%)",
-                    Detail = $"Bedarf {mw(consumption)} MW, Erzeugung {mw(Json.Num(net, "production"))} MW, "
-                        + $"Nennleistung {mw(Json.Num(net, "capacity"))} MW",
-                    Suggestion = "Erzeugung ausbauen oder Verbraucher abschalten"
+                    Title = $"Сеть {id}: нехватка энергии ({satisfaction * 100:0}%)",
+                    Detail = $"Потребление {mw(consumption)} МВт, генерация {mw(Json.Num(net, "production"))} МВт, "
+                        + $"макс. мощность {mw(Json.Num(net, "capacity"))} МВт",
+                    Suggestion = "Увеличьте генерацию или отключите часть потребителей"
                 });
             }
 
@@ -169,10 +169,10 @@ public sealed class ProblemAnalyzer {
                     Domain = "power",
                     Severity = clamp(0.9 - charge, 0.2, 0.9),
                     Surface = surface,
-                    Title = $"Netz {id}: Akkus entladen sich ({charge * 100:0}%)",
-                    Detail = $"Entladung {mw(discharge)} MW gegen Ladung {mw(charging)} MW bei "
-                        + $"{Json.Int(acc, "count")} Akkus",
-                    Suggestion = "Grundlast-Erzeugung ausbauen — die Akkus puffern das nur noch"
+                    Title = $"Сеть {id}: аккумуляторы разряжаются ({charge * 100:0}%)",
+                    Detail = $"Разряд {mw(discharge)} МВт против заряда {mw(charging)} МВт у "
+                        + $"{Json.Int(acc, "count")} аккум.",
+                    Suggestion = "Нарастите базовую генерацию — аккумуляторы уже не справляются"
                 });
             }
         }
@@ -194,9 +194,9 @@ public sealed class ProblemAnalyzer {
                     Domain = "resources",
                     Severity = clamp(1 - d / (12 * 3600), 0.2, 0.95),
                     Surface = surface,
-                    Title = $"{r.Name} geht zur Neige",
-                    Detail = $"noch ~{d / 3600:0.#} h bei {Json.Num(r.Value, "rate_current"):0}/min",
-                    Suggestion = "neues Feld erschliessen, bevor die Fertigung darauf wartet",
+                    Title = $"{r.Name}: месторождение истощается",
+                    Detail = $"осталось ~{d / 3600:0.#} ч при добыче {Json.Num(r.Value, "rate_current"):0}/мин",
+                    Suggestion = "Освойте новое месторождение до остановки производства",
                     Items = new List<string> { r.Name }
                 });
             }
@@ -216,9 +216,9 @@ public sealed class ProblemAnalyzer {
                 Domain = "resources",
                 Severity = clamp(0.25 + 0.35 * (1 - working / (double)total), 0.25, 0.6),
                 Surface = surface,
-                Title = $"{r.Name}: {total - working} von {total} Bohrern stehen",
-                Detail = $"Foerderung {rateNow:0}/min von moeglichen {rateMax:0}/min",
-                Suggestion = "Abtransport oder Strom pruefen — oder der Abnehmer braucht das Erz gerade nicht",
+                Title = $"{r.Name}: простаивает {total - working} из {total} буров",
+                Detail = $"Добыча {rateNow:0}/мин из возможных {rateMax:0}/мин",
+                Suggestion = "Проверьте вывоз руды или питание — либо потребителям сейчас не нужна руда",
                 Items = new List<string> { r.Name }
             }, rateMax - rateNow));
         }
@@ -245,10 +245,10 @@ public sealed class ProblemAnalyzer {
                 Domain = "logistics",
                 Severity = clamp(waiting / (double)total, 0.15, 0.7),
                 Surface = surface,
-                Title = $"Netz {Json.Int(net, "id")}: {waiting} Roboter warten auf Ladung",
-                Detail = $"{waiting} von {total} Logistikrobotern stehen in der Warteschlange, "
-                    + $"{Json.Int(net, "roboports")} Roboports im Netz",
-                Suggestion = "mehr Roboports auf der Strecke — nicht mehr Roboter"
+                Title = $"Сеть {Json.Int(net, "id")}: {waiting} дронов ждут зарядки",
+                Detail = $"{waiting} из {total} транспортных дронов в очереди, "
+                    + $"дронстанций в сети: {Json.Int(net, "roboports")}",
+                Suggestion = "Поставьте больше дронстанций на маршруте вместо добавления дронов"
             });
         }
     }
@@ -286,10 +286,10 @@ public sealed class ProblemAnalyzer {
                     Domain = "fluids",
                     Severity = clamp(0.35 + 0.3 * fill, 0.35, 0.7),
                     Surface = surface,
-                    Title = $"{f.Name}: Tanks zu {fill * 100:0}% voll",
-                    Detail = $"{tanks} Tanks, Zulauf {flow.P:0}/min gegen Abnahme {flow.C:0}/min",
-                    Suggestion = "Abnehmer fehlt — Verbrauch ausbauen oder abfackeln. "
-                        + "Die Anlage davor steht sonst mit vollem Ausgang",
+                    Title = $"{f.Name}: баки заполнены на {fill * 100:0}%",
+                    Detail = $"Баков: {tanks}, приток {flow.P:0}/мин против расхода {flow.C:0}/мин",
+                    Suggestion = "Не хватает потребителей — увеличьте расход или утилизацию. "
+                        + "Иначе производство выше по линии встанет",
                     Items = new List<string> { f.Name }
                 }, flow.P));
             } else if(fill <= BufferClassifier.EmptyAt && flow.C > 0) {
@@ -297,9 +297,9 @@ public sealed class ProblemAnalyzer {
                     Domain = "fluids",
                     Severity = clamp(0.3 + flow.C / Math.Max(1, flow.P + flow.C) * 0.4, 0.3, 0.7),
                     Surface = surface,
-                    Title = $"{f.Name}: Tanks leer",
-                    Detail = $"{tanks} Tanks, Zulauf {flow.P:0}/min gegen Abnahme {flow.C:0}/min",
-                    Suggestion = "Erzeugung reicht nicht — upstream weitersuchen",
+                    Title = $"{f.Name}: баки пусты",
+                    Detail = $"Баков: {tanks}, приток {flow.P:0}/мин против расхода {flow.C:0}/мин",
+                    Suggestion = "Не хватает производства — ищите узкое место выше по линии",
                     Items = new List<string> { f.Name }
                 }, flow.C));
             }
@@ -348,16 +348,16 @@ public sealed class ProblemAnalyzer {
                 Domain = "trains",
                 Severity = clamp(0.3 + w.MaxStuck / 900.0, 0.3, 0.8),
                 Surface = surface,
-                Title = $"{s.Name}: {w.Waiting} {(w.Waiting == 1 ? "Zug wartet" : "Zuege warten")} auf Einfahrt",
-                Detail = $"{Json.Int(s.Value, "stops")} Stops, {cnt}"
-                    + (limit is double l ? $"/{l:0}" : "") + $" Zuege zugewiesen, "
-                    + $"laengste Wartezeit {w.MaxStuck}s",
+                Title = $"{s.Name}: {w.Waiting} {(w.Waiting == 1 ? "поезд ждёт" : "поездов ждут")} въезда",
+                Detail = $"Остановок: {Json.Int(s.Value, "stops")}, назначено поездов: {cnt}"
+                    + (limit is double l ? $"/{l:0}" : "") + $", "
+                    + $"макс. ожидание {w.MaxStuck}с",
                 // Zuglimit 0 ist kein Ueberlauf, sondern eine abgeschaltete
                 // Station — meist eine Schaltbedingung, die nicht mehr greift.
                 // Das sieht in der Zahl genauso aus und ist ein ganz anderer Fehler.
                 Suggestion = limit is double lim && lim == 0
-                    ? "Zuglimit steht auf 0 — die Station ist abgeschaltet. Schaltbedingung pruefen"
-                    : "Abnahme an dieser Station ist der Engpass — entladen, nicht mehr Zuege"
+                    ? "Лимит поездов равен 0 — станция отключена. Проверьте логическое условие"
+                    : "Узкое место в разгрузке на станции — ускорьте выгрузку, а не число поездов"
             }, w.Waiting * 1000 + w.MaxStuck));
         }
 
@@ -376,9 +376,9 @@ public sealed class ProblemAnalyzer {
             outp.Add(new Problem {
                 Domain = "alerts",
                 Severity = kv.Key == "entity_destroyed" ? 0.8 : 0.45,
-                Title = $"Spiel-Alert: {kv.Key} ({kv.Value:0})",
-                Detail = "aus der Alert-Liste der verbundenen Spieler",
-                Suggestion = "im Spiel an der markierten Stelle nachsehen"
+                Title = $"Игровое оповещение: {kv.Key} ({kv.Value:0})",
+                Detail = "из списка оповещений подключённых игроков",
+                Suggestion = "Проверьте отмеченное место в игре"
             });
         }
 
@@ -393,9 +393,9 @@ public sealed class ProblemAnalyzer {
             outp.Add(new Problem {
                 Domain = "alerts",
                 Severity = 0.75,
-                Title = $"{destroyed} Gebaeude zerstoert",
-                Detail = what.Count > 0 ? string.Join(", ", what.Take(6)) : "seit dem Start der Partie",
-                Suggestion = "Verteidigung pruefen — die Zahl laeuft seit Spielbeginn weiter"
+                Title = $"Уничтожено построек: {destroyed}",
+                Detail = what.Count > 0 ? string.Join(", ", what.Take(6)) : "с начала игры",
+                Suggestion = "Проверьте оборону — счётчик ведётся с начала партии"
             });
         }
     }
@@ -427,13 +427,13 @@ public sealed class ProblemAnalyzer {
             outp.Add(new Problem {
                 Domain = "trains",
                 Severity = sev,
-                Title = $"{kv.Value.Count} {(kv.Value.Count == 1 ? "Zug" : "Zuege")}: {kv.Key}",
-                Detail = $"laengster Stillstand {kv.Value.MaxStuck}s"
+                Title = $"{kv.Value.Count} {(kv.Value.Count == 1 ? "поезд" : "поездов")}: {kv.Key}",
+                Detail = $"макс. простой {kv.Value.MaxStuck}с"
                     + (kv.Value.Stations.Count > 0
-                        ? $", Ziele: {string.Join(", ", kv.Value.Stations.Take(5))}" : ""),
+                        ? $", станции: {string.Join(", ", kv.Value.Stations.Take(5))}" : ""),
                 Suggestion = hard
-                    ? "Schienenweg oder Fahrplan ist kaputt — das loest sich nicht von selbst"
-                    : "Zielbahnhof ueberlastet: Ladekapazitaet oder Zuglimit pruefen"
+                    ? "Путь или расписание сломаны — само это не исправится"
+                    : "Станция назначения перегружена: проверьте разгрузку или лимит поездов"
             });
         }
     }
@@ -449,9 +449,9 @@ public sealed class ProblemAnalyzer {
             outp.Add(new Problem {
                 Domain = "platforms",
                 Severity = 0.5,
-                Title = $"Plattform {Json.Str(p, "name")}: {string.Join(", ", warnings)}",
-                Detail = $"Zustand {Json.Str(p, "state")}, Position {Json.Str(p, "location")}",
-                Suggestion = "Treibstoff-Nachschub der Plattform pruefen"
+                Title = $"Платформа {Json.Str(p, "name")}: {string.Join(", ", warnings)}",
+                Detail = $"Состояние: {Json.Str(p, "state")}, позиция: {Json.Str(p, "location")}",
+                Suggestion = "Проверьте запас топлива на платформе"
             });
         }
     }
@@ -469,9 +469,9 @@ public sealed class ProblemAnalyzer {
             outp.Add(new Problem {
                 Domain = "research",
                 Severity = 0.4,
-                Title = "Keine Forschung aktiv",
-                Detail = $"{candidates} Technologien waeren forschbar, die Warteschlange ist leer",
-                Suggestion = "Forschung setzen — die Labore stehen sonst nur herum"
+                Title = "Нет активного исследования",
+                Detail = $"Доступно технологий: {candidates}, очередь исследований пуста",
+                Suggestion = "Запустите исследование — иначе лаборатории простаивают"
             });
         }
 
@@ -480,9 +480,9 @@ public sealed class ProblemAnalyzer {
             outp.Add(new Problem {
                 Domain = "research",
                 Severity = 0.5,
-                Title = "Forschung laeuft, aber kein Labor arbeitet",
-                Detail = "aktive Labore: 0",
-                Suggestion = "Wissenschaftspakete oder Strom an den Laboren fehlen"
+                Title = "Исследование выбрано, но лаборатории не работают",
+                Detail = "активных лабораторий: 0",
+                Suggestion = "Не хватает исследовательских пакетов или электропитания в лабораториях"
             });
         }
     }
@@ -495,11 +495,11 @@ public sealed class ProblemAnalyzer {
 
     /// <summary>Haeufigster Status eines Histogramms — die kurze Begruendung.</summary>
     private static string topStatus(Dictionary<string, int> status) {
-        string best = "unbekannt";
+        string best = "неизвестно";
         int max = -1;
         foreach(KeyValuePair<string, int> kv in status) {
             if(kv.Value > max) { max = kv.Value; best = kv.Key; }
         }
-        return max <= 0 ? "unbekannt" : $"{best} ({max})";
+        return max <= 0 ? "неизвестно" : $"{best} ({max})";
     }
 }

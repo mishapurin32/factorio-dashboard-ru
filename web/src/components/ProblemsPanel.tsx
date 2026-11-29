@@ -1,3 +1,4 @@
+import { localizeBackendText, planetLabel } from "../lib/i18n";
 import { useState } from "react";
 import { Panel } from "./Panel";
 import { ItemIcon } from "./ItemIcon";
@@ -20,14 +21,16 @@ interface Problem {
 }
 
 const DOMAIN_DE: Record<string, string> = {
-  shortage: "Engpass",
-  machines: "Maschinen",
-  power: "Strom",
-  resources: "Erze",
-  trains: "Züge",
-  logistics: "Roboter",
-  platforms: "Plattformen",
-  research: "Forschung"
+  shortage: "Дефицит",
+  machines: "Автоматы",
+  power: "Энергия",
+  resources: "Руда",
+  trains: "Поезда",
+  logistics: "Дроны",
+  platforms: "Платформы",
+  research: "Наука",
+  alerts: "Оповещения",
+  fluids: "Жидкости"
 };
 
 // Drei Stufen reichen: darunter faengt man an, Farben zu unterscheiden, die
@@ -40,23 +43,24 @@ function severityColor(s: number): string {
 
 export function ProblemsPanel({ data }: { data: any }) {
   const [domain, setDomain] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const all = (data?.problems ?? []) as Problem[];
   const counts = (data?.counts ?? {}) as Record<string, number>;
-  const shown = (domain ? all.filter(p => p.domain === domain) : all).slice(0, 12);
+  const shown = (domain ? all.filter(p => p.domain === domain) : all).slice(0, showAll ? undefined : 12);
 
   return (
-    <Panel title="Was als Nächstes?" right={
+    <Panel title="Что делать дальше?" right={
       <div className="flex items-center gap-1">
         {Object.entries(counts).sort(([, a], [, b]) => b - a).map(([d, n]) => (
           <button key={d} onClick={() => setDomain(domain === d ? null : d)}
             className={`text-xs px-1.5 py-0.5 rounded ${domain === d ? "bg-panelborder" : "bg-black/30"}`}
-            title={`${n} in ${DOMAIN_DE[d] ?? d}`}>
+            title={`${n} в категории «${DOMAIN_DE[d] ?? d}»`}>
             {DOMAIN_DE[d] ?? d} {n}
           </button>
         ))}
       </div>
     }>
-      {all.length === 0 && <span className="text-ok text-sm">keine Probleme erkannt</span>}
+      {all.length === 0 && <span className="text-ok text-sm">проблем не обнаружено</span>}
 
       {shown.map((p, i) => (
         <div key={`${p.domain}-${p.title}-${i}`}
@@ -65,16 +69,14 @@ export function ProblemsPanel({ data }: { data: any }) {
               dass jede Zeile ein eigenes Symbol braucht. */}
           <span className="w-1 self-stretch rounded shrink-0"
             style={{ background: severityColor(p.severity) }}
-            title={`Schwere ${(p.severity * 100).toFixed(0)}%`} />
+            title={`Критичность ${(p.severity * 100).toFixed(0)}%`} />
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2">
-              <span className="font-medium truncate" style={{ color: severityColor(p.severity) }}>
-                {p.title}
-              </span>
-              {p.surface && <span className="text-xs text-gray-600 shrink-0">{p.surface}</span>}
+              <span className="font-medium truncate" style={{ color: severityColor(p.severity) }}>{localizeBackendText(p.title)}</span>
+              {p.surface && <span className="text-xs text-gray-600 shrink-0">{planetLabel(p.surface)}</span>}
             </div>
-            <div className="text-xs text-gray-400">{p.detail}</div>
-            {p.suggestion && <div className="text-xs text-gray-500 italic">→ {p.suggestion}</div>}
+            <div className="text-xs text-gray-400">{localizeBackendText(p.detail)}</div>
+            {p.suggestion && <div className="text-xs text-gray-500 italic">→ {localizeBackendText(p.suggestion)}</div>}
           </div>
           <div className="flex items-center gap-0.5 shrink-0"
             title={(p.items ?? []).join(", ")}>
@@ -83,8 +85,10 @@ export function ProblemsPanel({ data }: { data: any }) {
         </div>
       ))}
 
-      {(domain ? all.filter(p => p.domain === domain) : all).length > shown.length && (
-        <span className="text-xs text-gray-600">… +{(domain ? all.filter(p => p.domain === domain) : all).length - shown.length} weitere</span>
+      {(domain ? all.filter(p => p.domain === domain) : all).length > 12 && (
+        <button onClick={() => setShowAll(v => !v)} className="text-xs text-gray-500 hover:text-gray-300 text-left cursor-pointer">
+          {showAll ? "свернуть" : `… +${(domain ? all.filter(p => p.domain === domain) : all).length - shown.length} ещё (показать все)`}
+        </button>
       )}
     </Panel>
   );

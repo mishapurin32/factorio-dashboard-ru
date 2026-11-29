@@ -1,3 +1,4 @@
+import { itemLabel } from "./i18n";
 export function siWatts(w: number): string {
   const units = ["W", "kW", "MW", "GW", "TW"];
   let v = w, i = 0;
@@ -10,7 +11,7 @@ export function siWatts(w: number): string {
 const normName = (s: string) => s.toLowerCase().replace(/[-_\s]+/g, " ").trim();
 export function itemMatches(name: string, query: string): boolean {
   const q = normName(query);
-  return q === "" || normName(name).includes(q);
+  return q === "" || normName(name).includes(q) || normName(itemLabel(name)).includes(q);
 }
 export function duration(sec: number): string {
   if(!isFinite(sec) || sec <= 0) return "—";

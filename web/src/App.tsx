@@ -1,3 +1,4 @@
+import { planetLabel } from "./lib/i18n";
 import { useEffect, useState } from "react";
 import { useSnapshots } from "./lib/useSnapshots";
 import {
@@ -61,12 +62,12 @@ export default function App() {
             {(["dashboard", "graph", "planner"] as const).map(v => (
               <button key={v} onClick={() => setView(v)}
                 className={`px-3 py-1 rounded text-sm ${view === v ? "bg-panelborder" : "bg-panel"}`}>
-                {v === "dashboard" ? "Dashboard" : v === "graph" ? "Item-Graph" : "Planner"}
+                {v === "dashboard" ? "Обзор" : v === "graph" ? "Граф предметов" : "Планировщик"}
               </button>
             ))}
           </div>
           <span className={`text-xs px-2 py-0.5 rounded ${connected ? "bg-ok/20 text-ok" : "bg-crit/20 text-crit"}`}>
-            {connected ? "live" : "getrennt"}
+            {connected ? "live" : "отключено"}
           </span>
         </div>
       </header>
@@ -74,14 +75,12 @@ export default function App() {
       <nav className="flex gap-1">
         {PLANETS.map(p => (
           <button key={p} onClick={() => setPlanet(p)}
-            className={`px-3 py-1 rounded text-sm capitalize ${planet === p ? "bg-panelborder" : "bg-panel"}`}>
-            {p}
-          </button>
+            className={`px-3 py-1 rounded text-sm capitalize ${planet === p ? "bg-panelborder" : "bg-panel"}`}>{planetLabel(p)}</button>
         ))}
         {view === "dashboard" && (
           <button onClick={() => setPlanet(PLATFORMS)}
             className={`px-3 py-1 rounded text-sm ${planet === PLATFORMS ? "bg-panelborder" : "bg-panel"}`}>
-            Platforms
+            Платформы
           </button>
         )}
       </nav>
@@ -128,8 +127,8 @@ export default function App() {
 
       {!isGraph && (
         <footer className="text-xs text-gray-600 text-center mt-2">
-          Datenerfassung über den Mod fdash-exporter
-          {planet === PLATFORMS ? " · Plattformen" : ` · Planet: ${planet}`}
+          Сбор данных через мод fdash-exporter
+          {planet === PLATFORMS ? " · Платформы" : ` · Планета: ${planetLabel(planet)}`}
         </footer>
       )}
     </div>

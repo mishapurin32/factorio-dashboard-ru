@@ -1,3 +1,4 @@
+import { itemLabel } from "../lib/i18n";
 import { Panel, Bar, statusColor } from "./Panel";
 import { ItemIcon } from "./ItemIcon";
 
@@ -46,23 +47,23 @@ export function FluidsPanel({ data, production }: { data: any; production: any }
   const shown = list.slice(0, 12);
 
   return (
-    <Panel title="Fluide" right={
+    <Panel title="Жидкости" right={
       <span className="text-xs text-gray-500">
-        {data ? `${data.tanks_total ?? 0} Tanks, ${data.tanks_empty ?? 0} leer` : "—"}
+        {data ? `${data.tanks_total ?? 0} баков, ${data.tanks_empty ?? 0} пусто` : "—"}
       </span>
     }>
       {!data && <span className="text-gray-500 text-sm">
-        kein Tank-Scan (Mod-Einstellung fdash-fluid-scan)
+        скан баков выключен (настройка мода fdash-fluid-scan)
       </span>}
 
       {shown.map(f => (
         <div key={f.name} className="grid grid-cols-[minmax(7rem,1fr)_5rem_1fr_auto] gap-2 items-center text-sm">
-          <span className="truncate"><ItemIcon name={f.name} size={16} />{f.name}</span>
+          <span className="truncate"><ItemIcon name={f.name} size={16} />{itemLabel(f.name)}</span>
           <span className="text-gray-400 tabular-nums text-right">{fmt(f.amount)}</span>
           {/* Voll ist hier das Warnsignal, nicht das Ziel — daher invertiert. */}
           <Bar pct={f.fill} color={statusColor(f.fill, 0.85, 0.95, true)} />
           <span className="text-xs text-gray-500 w-28 text-right tabular-nums"
-            title={`${f.tanks} Tanks · ${f.produced.toFixed(0)}/min rein, ${f.consumed.toFixed(0)}/min raus`
+            title={`${f.tanks} баков · +${f.produced.toFixed(0)}/мин, -${f.consumed.toFixed(0)}/мин`
               + (f.temperature != null ? ` · ${f.temperature.toFixed(0)}°` : "")}>
             {f.produced.toFixed(0)}/{f.consumed.toFixed(0)}
           </span>
@@ -70,9 +71,9 @@ export function FluidsPanel({ data, production }: { data: any; production: any }
       ))}
 
       {list.length > shown.length && (
-        <span className="text-xs text-gray-600">… +{list.length - shown.length} weitere</span>
+        <span className="text-xs text-gray-600">… +{list.length - shown.length} ещё</span>
       )}
-      {data && list.length === 0 && <span className="text-gray-500 text-sm">keine gefüllten Tanks</span>}
+      {data && list.length === 0 && <span className="text-gray-500 text-sm">нет заполненных баков</span>}
     </Panel>
   );
 }

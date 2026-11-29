@@ -2,10 +2,10 @@ import { Panel, Bar, statusColor } from "./Panel";
 
 // Space-Age Plattformen (Plan §3.6).
 export function PlatformsPanel({ data }: { data: any }) {
-  const platforms = (data?.platforms ?? []) as any[];
+  const platforms = ((Array.isArray(data?.platforms) ? data?.platforms : [])) as any[];
   return (
-    <Panel title="Plattformen">
-      {platforms.length === 0 && <span className="text-gray-500 text-sm">keine Plattformen</span>}
+    <Panel title="Космические платформы">
+      {platforms.length === 0 && <span className="text-gray-500 text-sm">нет платформ</span>}
       {platforms.map((p) => (
         <div key={p.name} className="flex flex-col gap-1 border-b border-panelborder/50 pb-2">
           <div className="flex justify-between text-sm">
@@ -19,7 +19,7 @@ export function PlatformsPanel({ data }: { data: any }) {
               <span className="w-10 text-right">{(fs.pct * 100).toFixed(0)}%</span>
             </div>
           ))}
-          {(p.warnings ?? []).map((w: string) => (
+          {((Array.isArray(p.warnings) ? p.warnings : [])).map((w: string) => (
             <span key={w} className="text-xs text-warn">⚠ {w}</span>
           ))}
         </div>

@@ -165,31 +165,31 @@ public sealed class ChainDiagnoser {
     }
 
     private static (string Detail, string Action) explain(ChainStage? root, string item) {
-        if(root == null) return ($"{item} wird ausreichend produziert.", "nichts zu tun");
+        if(root == null) return ($"{item} производится в достаточном объёме.", "действий не требуется");
 
         // Die Wurzel kann das angefragte Item selbst sein. "Das Zwischenprodukt
         // X" zu schreiben, wenn X genau das ist, wonach gefragt wurde, liest
         // sich wie ein Fehler im Werkzeug.
-        string what = root.Depth == 0 ? root.Item : $"das Zwischenprodukt {root.Item}";
+        string what = root.Depth == 0 ? root.Item : $"промежуточный продукт {root.Item}";
 
         return root.Reason switch {
             "full_output" =>
-                ($"{root.OutputBlocked} Maschinen stauen am Ausgang — {what} wird gefertigt, "
-                    + "aber nicht abgenommen.",
-                 $"Abnahme fuer {root.Item} schaffen. Was niemand abnimmt, haelt die Stufe an, "
-                    + "die es herstellt"),
+                ($"{root.OutputBlocked} авт. простаивают из-за заполненного выхода — {what} производится, "
+                    + "но не забирается.",
+                 $"Обеспечьте отбор {root.Item}. Без разгрузки линия останавливается"
+                    ),
             "no_ingredients" =>
-                ($"{root.WaitingForInput} Maschinen warten auf Zutaten fuer {root.Item} "
-                    + $"({root.ProducedPerMin}/min statt {root.RequiredPerMin}/min).",
-                 $"Zufuhr zu {root.Item} pruefen — die Ursache liegt weiter oben in der Kette"),
+                ($"{root.WaitingForInput} авт. ожидают сырьё для {root.Item} "
+                    + $"({root.ProducedPerMin}/мин вместо {root.RequiredPerMin}/мин).",
+                 $"Проверьте подачу сырья для {root.Item} — причина выше по цепочке"),
             "not_produced" =>
-                ($"{root.Item} wird auf dieser Oberflaeche gar nicht gefertigt.",
-                 $"{root.Item} herstellen oder importieren"),
+                ($"{root.Item} вообще не производится на этой поверхности.",
+                 $"Наладьте производство или импорт {root.Item}"),
             "too_slow" =>
-                ($"{root.Item} liefert {root.ProducedPerMin}/min, gebraucht werden "
-                    + $"{root.RequiredPerMin}/min bei {root.Machines} Maschinen.",
-                 $"mehr Maschinen fuer {root.Item} — oder schnellere. Siehe plan_production"),
-            _ => ($"{root.Item} ist die erste auffaellige Stufe.", "Stufe pruefen")
+                ($"{root.Item} выдаёт {root.ProducedPerMin}/мин, требуется "
+                    + $"{root.RequiredPerMin}/мин при {root.Machines} авт.",
+                 $"Добавьте автоматы для {root.Item} или ускорьте текущие"),
+            _ => ($"{root.Item} — первое проблемное звено.", "Проверьте этот узел")
         };
     }
 
