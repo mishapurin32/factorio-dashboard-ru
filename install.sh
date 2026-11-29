@@ -87,6 +87,7 @@ fi
 
 cp -f "$SRC_DIR/publish/Fdash.Api" "$INSTALL_DIR/Fdash.Api"
 chmod +x "$INSTALL_DIR/Fdash.Api"
+find "$SRC_DIR/publish" -maxdepth 1 -name '*.so' -exec cp -f {} "$INSTALL_DIR/" \;
 [[ -f "$SRC_DIR/publish/appsettings.json" ]] && cp -f "$SRC_DIR/publish/appsettings.json" "$INSTALL_DIR/appsettings.json"
 
 find "$INSTALL_DIR/wwwroot" -mindepth 1 -delete
