@@ -14,6 +14,13 @@ curl -sSL https://raw.githubusercontent.com/mishapurin32/factorio-dashboard-ru/m
 sudo systemctl daemon-reload && sudo systemctl restart fdash
 ```
 
+### Скачивание мода для игроков (клиент)
+
+Поскольку русифицированный мод отсутствует на официальном портале Factorio, игрокам нужно скачать архив вручную:
+
+* **Прямая ссылка:** [fdash-exporter_0.3.0.zip](https://github.com/mishapurin32/factorio-dashboard-ru/raw/main/mod/fdash-exporter_0.3.0.zip)
+* **Установка (Windows):** распаковывать архив **не нужно** — просто скопируйте `.zip` в `%AppData%\Factorio\mods` и перезапустите игру.
+
 ---
 
 # Factorio Dashboard
